@@ -49,8 +49,10 @@ Wayfire, whose portal has no RemoteDesktop interface, so the client uses the
 wlroots virtual-pointer/virtual-keyboard backend instead of Xwayland; the
 latter connects but cannot move the real Wayfire cursor. jackal's main output
 must sit at logical `x=0` so the entry point is not in an output gap.
-Clipboard sharing and the `Super+Ctrl` return hotkeys are X11-only and are not
-available on this backend. See
+Clipboard sharing is X11-only and not available on this backend. (The
+`Super+Ctrl` return hotkeys were X11-only too until the seventh change
+below made registration platform-neutral; jackal's portal path is
+untested.) See
 [2026-11-24 session record](plans/2026/11/24/2026-11-24-jackal-wayfire-client.md)
 and the [jackal client guide](important/jackal-wayfire-client.md).
 
@@ -61,6 +63,15 @@ immediately right of the Mac in the server grid as `pi4e`. See
 [2026-12-25 session record](plans/2026/12/25/2026-12-25-pi4e-joins-deskflow-server.md)
 and the [pi4e client guide](important/pi4e-labwc-client.md).
 
+A seventh change (2026-12-25) gives pi4e the return hotkeys after all,
+with per-screen targets: the client sends the new `CSW1`+slot message
+(bare `CSWP` kept for pp compat) and the Mac server warps to the numbered
+display. The same change adds `Cmd+Ctrl+0` (Mac→pi4e) and a
+`Cmd+Ctrl+⌫` escape hatch (any screen→Mac) as server hotkeys, plus a
+Wayland-layer-shell keyboard-source strip on pi4e driven by the client
+enter/exit commands. See the
+[2026-12-25 slot-return session record](plans/2026/12/25/2026-12-25-pi4e-slot-return-strip-escape-hatch.md).
+
 The `master-lamnt45-02-wlroots` branch carries all of the above plus the
 upstream wlroots backend (cherry-picked from `deskflow/deskflow`
 `1f7bce66d`). It is the branch used by jackal and pi4e; the Mac server remains on
@@ -70,7 +81,7 @@ The patched Mac build is exposed as a symlink at
 `/Applications/Deskflow Dev.app` to
 `/Users/lamnt45/git/deskflow/build-mac2/bin/Deskflow.app` (not a copy) and
 needs Accessibility for the app and its inner `deskflow-core` (Screen
-Recording for the app). The notarized app does not handle `CSWP`.
+Recording for the app). The notarized app does not handle `CSWP`/`CSW1`.
 
 Sign the build bundle in place with the stable local `Deskflow Local` identity
 (`tools/macos-dev-signing.sh setup|sign|status`), never ad-hoc: ad-hoc
@@ -87,6 +98,8 @@ the `/Applications` symlink resolves to the same files.
 - [Jackal Wayfire client guide](important/jackal-wayfire-client.md)
 - [Pi4e labwc client guide](important/pi4e-labwc-client.md)
 - [2026-12-25 pi4e/labwc session record](plans/2026/12/25/2026-12-25-pi4e-joins-deskflow-server.md)
+- [2026-12-25 pi4e slot-return/strip/escape-hatch record](plans/2026/12/25/2026-12-25-pi4e-slot-return-strip-escape-hatch.md)
+- [Parent workspace pi4e strip record](file:///Users/lamnt45/git/hacker-workspace-automator/docs/plans/2026/12/25/2026-12-25-pi4e-slot-return-strip-escape-hatch.md)
 - [Parent workspace record](file:///Users/lamnt45/git/hacker-workspace-automator/docs/plans/2026/11/16/2026-11-16-deskflow-client-return-hotkeys.md)
 - [Parent workspace scroll-scale record](file:///Users/lamnt45/git/hacker-workspace-automator/docs/plans/2026/11/17/2026-11-17-pp-scroll-scale-and-orphan-fd-fix.md)
 - [Parent workspace live-cursor record](file:///Users/lamnt45/git/hacker-workspace-automator/docs/plans/2026/11/20/2026-11-20-deskflow-live-cursor-jump.md)

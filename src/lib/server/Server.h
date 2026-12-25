@@ -172,9 +172,12 @@ public:
 
   //! Move the active cursor back to the primary computer
   /*!
-  No-op when the primary computer is already active.
+  No-op when the primary computer is already active. A slot >= 1 warps to
+  the centre of the primary's display number `slot` (1 = leftmost) where
+  the platform can resolve it; 0 (and unresolvable slots) use the saved
+  jump position.
   */
-  void switchToPrimary();
+  void switchToPrimary(int slot = 0);
 
   //! Store ClientListener pointer
   void setListener(ClientListener *p)

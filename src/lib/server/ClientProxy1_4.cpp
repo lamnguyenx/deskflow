@@ -28,6 +28,16 @@ ClientProxy1_4::ClientProxy1_4(const std::string &name, deskflow::IStream *strea
 
 bool ClientProxy1_4::parseMessage(const uint8_t *code)
 {
+  if (memcmp(code, kMsgCSwitchToPrimarySlot, 4) == 0) {
+    int32_t slot = 0;
+    if (!ProtocolUtil::readf(getStream(), kMsgCSwitchToPrimarySlot + 4, &slot)) {
+      return false;
+    }
+    LOG_DEBUG("client \"%s\" requested switch to primary display %d", getName().c_str(), static_cast<int>(slot));
+    getServer()->switchToPrimary(static_cast<int>(slot));
+    return true;
+  }
+
   if (memcmp(code, kMsgCSwitchToPrimary, 4) == 0) {
     LOG_DEBUG("client \"%s\" requested switch to primary", getName().c_str());
     getServer()->switchToPrimary();

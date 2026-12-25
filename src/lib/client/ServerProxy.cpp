@@ -355,9 +355,13 @@ void ServerProxy::onInfoChanged()
   queryInfo();
 }
 
-void ServerProxy::switchToPrimary()
+void ServerProxy::switchToPrimary(int slot)
 {
-  ProtocolUtil::writef(m_stream, kMsgCSwitchToPrimary);
+  if (slot >= 1) {
+    ProtocolUtil::writef(m_stream, kMsgCSwitchToPrimarySlot, slot);
+  } else {
+    ProtocolUtil::writef(m_stream, kMsgCSwitchToPrimary);
+  }
   m_stream->flush();
 }
 

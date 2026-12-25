@@ -780,7 +780,6 @@ void Client::bindNetworkInterface(IDataSocket *socket) const
 
 void Client::registerClientHotkeys()
 {
-#if WINAPI_XWINDOWS
   for (const auto id : m_clientHotkeyIDs) {
     if (id != 0) {
       return;
@@ -797,7 +796,6 @@ void Client::registerClientHotkeys()
       LOG_DEBUG("registered client hotkey Super+Control+%d (id=%u)", static_cast<int>(i + 1), id);
     }
   }
-#endif
 }
 
 void Client::unregisterClientHotkeys()
@@ -817,13 +815,14 @@ void Client::handleClientHotkey(const Event &event)
     return;
   }
 
-  for (const auto id : m_clientHotkeyIDs) {
+  for (size_t i = 0; i < m_clientHotkeyIDs.size(); ++i) {
+    const auto id = m_clientHotkeyIDs[i];
     if (id != 0 && id == info->m_id) {
       if (!m_active) {
         return;
       }
-      LOG_INFO("client hotkey requested switch to primary computer");
-      m_server->switchToPrimary();
+      LOG_INFO("client hotkey requested switch to primary computer display %d", static_cast<int>(i + 1));
+      m_server->switchToPrimary(static_cast<int>(i + 1));
       return;
     }
   }

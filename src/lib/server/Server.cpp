@@ -28,6 +28,7 @@
 #ifdef _WIN32
 #include <algorithm>
 #include <array>
+#include <vector>
 #endif
 #include <cmath>
 #include <cstdlib>
@@ -35,6 +36,10 @@
 #include <ctime>
 
 using namespace deskflow::server;
+
+#if defined(__APPLE__)
+#include <CoreGraphics/CoreGraphics.h>
+#endif
 
 //
 // Server
@@ -511,12 +516,60 @@ void Server::switchComputer(BaseClientProxy *dst, int32_t x, int32_t y, bool for
   }
 }
 
-void Server::switchToPrimary()
+#if defined(__APPLE__)
+namespace {
+
+// Centre of the primary computer's `slot`-th display (1-based, ordered
+// left-to-right like the cursor hotkey slots), in the same global Quartz
+// coordinates as the primary shape. False when the slot does not resolve.
+bool primaryDisplaySlotCenter(int slot, int32_t &x, int32_t &y)
 {
-  if (m_active != m_primaryClient) {
-    LOG_INFO("switching to primary computer on client request");
-    jumpToComputer(m_primaryClient);
+  uint32_t count = 0;
+  if (CGGetActiveDisplayList(0, nullptr, &count) != kCGErrorSuccess || count == 0) {
+    return false;
   }
+  std::vector<CGDirectDisplayID> displays(count);
+  if (CGGetActiveDisplayList(count, displays.data(), &count) != kCGErrorSuccess) {
+    return false;
+  }
+  std::vector<CGRect> rects;
+  rects.reserve(count);
+  for (const auto id : displays) {
+    rects.push_back(CGDisplayBounds(id));
+  }
+  std::sort(rects.begin(), rects.end(), [](const CGRect &a, const CGRect &b) {
+    return CGRectGetMinX(a) != CGRectGetMinX(b) ? CGRectGetMinX(a) < CGRectGetMinX(b)
+                                                : CGRectGetMinY(a) < CGRectGetMinY(b);
+  });
+  if (slot < 1 || static_cast<size_t>(slot) > rects.size()) {
+    return false;
+  }
+  const auto &rect = rects[static_cast<size_t>(slot) - 1];
+  x = static_cast<int32_t>(CGRectGetMinX(rect) + CGRectGetWidth(rect) / 2);
+  y = static_cast<int32_t>(CGRectGetMinY(rect) + CGRectGetHeight(rect) / 2);
+  return true;
+}
+
+} // namespace
+#endif
+
+void Server::switchToPrimary(int slot)
+{
+  if (m_active == m_primaryClient) {
+    return;
+  }
+#if defined(__APPLE__)
+  int32_t x = 0;
+  int32_t y = 0;
+  if (slot >= 1 && primaryDisplaySlotCenter(slot, x, y)) {
+    LOG_INFO("switching to primary computer display %d on client request at %d,%d", slot, x, y);
+    m_active->setJumpCursorPos(m_x, m_y);
+    switchComputer(m_primaryClient, x, y, false);
+    return;
+  }
+#endif
+  LOG_INFO("switching to primary computer on client request");
+  jumpToComputer(m_primaryClient);
 }
 
 void Server::jumpToComputer(BaseClientProxy *newComputer)

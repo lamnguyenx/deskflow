@@ -1,15 +1,20 @@
 # pi4e (labwc) Deskflow client
 
 **Status:** Local fork deployment; connected to the Mac server with the
-native wlroots backend on 2026-12-25.
+native wlroots backend on 2026-12-25. Slot return hotkeys
+(`Super+Ctrl+1…4` → Mac displays 1–4 via `CSW1`), server hotkey
+`Cmd+Ctrl+0` → pi4e, the `Cmd+Ctrl+⌫` escape hatch, and the Wayland
+keyboard-source strip were added and verified live later on 2026-12-25.
 
 pi4e (`rpi4-sap`, Raspberry Pi 4 Model B, Debian 13 trixie aarch64, ssh
 alias `pi4e` at `192.168.100.2`, Tailscale `100.101.105.61`) runs labwc
 0.9.7 under LightDM. It joins the Mac server as screen `pi4e`, immediately
-right of the Mac. For the shared wlroots limits (no clipboard, no
-`Super+Ctrl` return hotkeys) and the Mac server procedure, see the
+right of the Mac. For the shared wlroots limits (still no clipboard) and
+the Mac server procedure, see the
 [jackal Wayfire client guide](jackal-wayfire-client.md); this page only
-records what differs on pi4e.
+records what differs on pi4e. Return hotkeys and the strip are pi4e-only
+for now — see the
+[2026-12-25 slot-return record](../plans/2026/12/25/2026-12-25-pi4e-slot-return-strip-escape-hatch.md).
 
 ## Topology
 
@@ -31,6 +36,7 @@ Server grid slots: `screens\3=jackal`, `screens\7=VTCC-TULM7`,
 | Source (wlroots branch, from `git archive`) | `~/git4/deskflow-wlr`, `master-lamnt45-02-wlroots` |
 | Running binary | `~/git4/deskflow-wlr/build/bin/deskflow-core` |
 | Client config | `~/.config/Deskflow/Deskflow.conf` (`computerName=pi4e`) |
+| Keyboard strip | `~/.local/bin/deskflow-keyboard-strip-wlr` (+ `deskflow-switch-wlr` wrapper; source in hacker-workspace-automator `tools/`) |
 | Start script | `~/bin/deskflow-start` |
 | Shell shortcut | `start_deskflow` in `~/.bashrc` → `~/bin/deskflow-start` |
 | Client log | `~/deskflow.log` |
@@ -78,7 +84,22 @@ labwc autostart the session already provides it.)
 ## Client config
 
 Same shape as jackal's, with `computerName=pi4e` and
-`remoteHost=100.75.125.118:24800` (the Mac's Tailscale IP; `tlsEnabled=false`).
+`remoteHost=100.75.125.118:24800` (the Mac's Tailscale IP; `tlsEnabled=false`),
+plus, since 2026-12-25, `[core]` enter/exit commands that drive the strip:
+
+```ini
+enableEnterCommand=true
+enterCommand=/home/lamnt45/.local/bin/deskflow-switch-wlr enter
+enableExitCommand=true
+exitCommand=/home/lamnt45/.local/bin/deskflow-switch-wlr exit
+```
+
+Shortcuts on this setup: Mac `Cmd+Ctrl+0` → pi4e (server hotkey);
+on pi4e `Super+Ctrl+1…4` → Mac display N (`CSW1` slot; server first,
+then client — an old server drops unknown `CSW1`); `Cmd+Ctrl+⌫` from
+anywhere → Mac (server escape hatch). Full design, trials, and the
+strip's signal-mask gotcha are in the
+[slot-return session record](../plans/2026/12/25/2026-12-25-pi4e-slot-return-strip-escape-hatch.md).
 
 ## Verification
 
@@ -102,8 +123,11 @@ ESTABLISHED socket from `100.101.105.61`.
 | `detected X11 platform`, looping on `unable to open x11 display` | `XDG_SESSION_TYPE` unset (SSH start). The start script exports it; check it is still there. |
 | `Could not find the Qt platform plugin "wayland"` | `qt6-wayland` not installed. |
 | `server refused client with name "pi4e"` | `pi4e` missing from the server grid. Add `screens\9\name=pi4e` plus a `[computer_pi4e]` section while the GUI is stopped, then relaunch. |
+| Strip stays visible after returning to the Mac | Daemon inherited the core's blocked SIGTERM mask (`SigBlk` in `/proc/<pid>/status`); rebuild with the unblock fix and `SIGKILL` the stale daemon. See the session record, trial 6. |
+| `Super+Ctrl+N` types into the Pi app instead of returning | Client not rebuilt/restarted after the interception change, or an old server dropped `CSW1`. Log should show `client hotkey requested switch to primary computer display N`. |
 
 ## References
 
 - [2026-12-25 session record](../plans/2026/12/25/2026-12-25-pi4e-joins-deskflow-server.md)
+- [2026-12-25 slot-return/strip/escape-hatch record](../plans/2026/12/25/2026-12-25-pi4e-slot-return-strip-escape-hatch.md)
 - [Jackal Wayfire client guide](jackal-wayfire-client.md)

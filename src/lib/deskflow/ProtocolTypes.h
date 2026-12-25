@@ -327,6 +327,21 @@ extern const char *const kMsgCNoop;
 extern const char *const kMsgCSwitchToPrimary;
 
 /**
+ * @brief Switch to the primary computer at a numbered display slot
+ *
+ * **Message Code**: `"CSW1"`
+ * **Direction**: Secondary → Primary
+ * **Format**: `"%1i"` (1-based slot)
+ *
+ * Like kMsgCSwitchToPrimary, but the server warps the cursor to the
+ * centre of the primary computer's display number `slot` (1 = leftmost)
+ * instead of the saved jump position. Shares the CSWP dispatch in
+ * ClientProxy1_4; slots the server cannot resolve fall back to the
+ * saved position.
+ */
+extern const char *const kMsgCSwitchToPrimarySlot;
+
+/**
  * @brief Close connection command
  *
  * **Message Code**: `"CBYE"`

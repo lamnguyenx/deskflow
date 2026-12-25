@@ -79,8 +79,16 @@ public:
     return static_cast<uint32_t>(bytesToRead);
   }
 
-  void write(const void *, uint32_t) override
+  void write(const void *buffer, uint32_t size) override
   {
+    m_written.append(static_cast<const char *>(buffer), size);
+  }
+
+  std::string takeWritten()
+  {
+    auto written = m_written;
+    m_written.clear();
+    return written;
   }
 
   void flush() override
@@ -117,6 +125,7 @@ public:
 
 private:
   std::deque<std::string> m_chunks;
+  std::string m_written;
   bool m_inputShutdown = false;
 };
 
@@ -326,6 +335,19 @@ void ServerProxyTests::parseHandshakeMessage_protocolError_queuesRefusalRequest(
   QVERIFY(request->kind() == Client::DisconnectRequest::Kind::Refuse);
   QVERIFY(request->refusalReason() == deskflow::core::ConnectionRefusal::ProtocolError);
   QCOMPARE(QString::fromUtf8(request->message()), QStringLiteral("server reported a protocol error"));
+}
+
+void ServerProxyTests::switchToPrimary_slot_encodesSlotCode()
+{
+  RecordingEventQueue events;
+  FakeStream stream;
+  ServerProxy proxy(undereferenceableClient(), &stream, &events);
+
+  proxy.switchToPrimary(2);
+  QCOMPARE(QString::fromLatin1(stream.takeWritten().c_str()), QStringLiteral("CSW1\x02"));
+
+  proxy.switchToPrimary(0);
+  QCOMPARE(QString::fromLatin1(stream.takeWritten().c_str()), QStringLiteral("CSWP"));
 }
 
 QTEST_MAIN(ServerProxyTests)

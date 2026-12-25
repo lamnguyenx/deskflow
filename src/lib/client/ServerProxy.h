@@ -50,7 +50,7 @@ public:
   void onInfoChanged();
   bool onGrabClipboard(ClipboardID);
   void onClipboardChanged(ClipboardID, const IClipboard *);
-  void switchToPrimary();
+  void switchToPrimary(int slot);
 
   //@}
 
