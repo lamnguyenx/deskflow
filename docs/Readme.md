@@ -54,9 +54,16 @@ available on this backend. See
 [2026-11-24 session record](plans/2026/11/24/2026-11-24-jackal-wayfire-client.md)
 and the [jackal client guide](important/jackal-wayfire-client.md).
 
+A sixth change (2026-12-25) adds pi4e (`rpi4-sap`, Raspberry Pi 4) as a
+third client. It runs labwc (wlroots) and uses the same wlroots backend
+as jackal, built from source with apt-installed dependencies. It sits
+immediately right of the Mac in the server grid as `pi4e`. See
+[2026-12-25 session record](plans/2026/12/25/2026-12-25-pi4e-joins-deskflow-server.md)
+and the [pi4e client guide](important/pi4e-labwc-client.md).
+
 The `master-lamnt45-02-wlroots` branch carries all of the above plus the
 upstream wlroots backend (cherry-picked from `deskflow/deskflow`
-`1f7bce66d`). It is the branch used by jackal; the Mac server remains on
+`1f7bce66d`). It is the branch used by jackal and pi4e; the Mac server remains on
 `master-lamnt45-02` because the wlroots code is Linux-only.
 
 The patched Mac build is exposed as a symlink at
@@ -78,6 +85,8 @@ the `/Applications` symlink resolves to the same files.
 - [2026-11-20 live-cursor-position session record](plans/2026/11/20/2026-11-20-live-cursor-position-on-jump.md)
 - [2026-11-24 jackal/Wayfire session record](plans/2026/11/24/2026-11-24-jackal-wayfire-client.md)
 - [Jackal Wayfire client guide](important/jackal-wayfire-client.md)
+- [Pi4e labwc client guide](important/pi4e-labwc-client.md)
+- [2026-12-25 pi4e/labwc session record](plans/2026/12/25/2026-12-25-pi4e-joins-deskflow-server.md)
 - [Parent workspace record](file:///Users/lamnt45/git/hacker-workspace-automator/docs/plans/2026/11/16/2026-11-16-deskflow-client-return-hotkeys.md)
 - [Parent workspace scroll-scale record](file:///Users/lamnt45/git/hacker-workspace-automator/docs/plans/2026/11/17/2026-11-17-pp-scroll-scale-and-orphan-fd-fix.md)
 - [Parent workspace live-cursor record](file:///Users/lamnt45/git/hacker-workspace-automator/docs/plans/2026/11/20/2026-11-20-deskflow-live-cursor-jump.md)
