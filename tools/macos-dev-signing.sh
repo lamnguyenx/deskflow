@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sign the macOS Deskflow Dev.app with the stable local "Deskflow Local"
+# Sign the macOS Deskflow.app with the stable local "Deskflow Local"
 # identity so TCC grants (Accessibility / input control / Screen Recording)
 # survive rebuilds.
 #
@@ -11,7 +11,7 @@
 # `identifier … and certificate leaf = H"…"`, which survives rebuilds.
 #
 #   tools/macos-dev-signing.sh setup                # create + import (idempotent)
-#   tools/macos-dev-signing.sh sign [App.app]       # sign /Applications/Deskflow Dev.app
+#   tools/macos-dev-signing.sh sign [App.app]       # sign /Applications/Deskflow.app
 #   tools/macos-dev-signing.sh status [App.app]     # show identity + requirements
 #
 # Signing order matters: the inner core is signed first, then the bundle, so
@@ -48,7 +48,7 @@ setup() {
 }
 
 sign_app() {
-  local app="${1:-/Applications/Deskflow Dev.app}"
+  local app="${1:-/Applications/Deskflow.app}"
   local core="$app/Contents/MacOS/deskflow-core"
   [[ -x "$core" ]] || {
     echo "missing $core" >&2
@@ -63,7 +63,7 @@ sign_app() {
 }
 
 status() {
-  local app="${1:-/Applications/Deskflow Dev.app}"
+  local app="${1:-/Applications/Deskflow.app}"
   security find-certificate -c "$identity" -Z "$keychain" 2>/dev/null | head -4 || true
   for bin in "$app/Contents/MacOS/deskflow-core" "$app"; do
     echo "# $bin"

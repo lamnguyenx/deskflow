@@ -215,7 +215,7 @@ described above.
 The patched app is exposed as a symlink, not a copy:
 
 ```text
-/Applications/Deskflow Dev.app -> /Users/lamnt45/git/deskflow/build-mac2/bin/Deskflow.app
+/Applications/Deskflow.app -> /Users/lamnt45/git/deskflow/build-mac2/bin/Deskflow.app
 ```
 
 Rebuild in `/Users/lamnt45/git/deskflow` and the `/Applications` path picks up
@@ -230,8 +230,9 @@ identifier "org.deskflow.deskflow" and certificate leaf = H"16c5…"   (app)
 identifier "deskflow-core"         and certificate leaf = H"16c5…"   (core)
 ```
 
-Set up once, then re-sign the build bundle after every rebuild (quit the app
-first):
+Set up once, then re-sign the build bundle after every CMake configure or build
+(quit the app first). A configure alone can rewrite `Info.plist` and break the
+seal:
 
 ```bash
 cd /Users/lamnt45/git/deskflow
@@ -240,10 +241,16 @@ tools/macos-dev-signing.sh sign build-mac2/bin/Deskflow.app   # core then app; v
 tools/macos-dev-signing.sh status build-mac2/bin/Deskflow.app # identity + designated requirements
 ```
 
+`status` only prints requirements; it does not detect a broken seal. Check with:
+
+```bash
+codesign --verify --deep --strict build-mac2/bin/Deskflow.app   # silent = valid
+```
+
 If the `/Applications` symlink is missing:
 
 ```bash
-ln -s /Users/lamnt45/git/deskflow/build-mac2/bin/Deskflow.app "/Applications/Deskflow Dev.app"
+ln -s /Users/lamnt45/git/deskflow/build-mac2/bin/Deskflow.app "/Applications/Deskflow.app"
 ```
 
 Do not copy the built binaries over the symlink; that turns the app back into a
@@ -262,8 +269,10 @@ With the stable requirements these survive rebuilds; only a changed
 *identifier* or a new certificate forces a re-grant. The private key lives in
 `~/.config/deskflow/signing/` (never commit it).
 
-The notarized `/Applications/Deskflow.app` (1.27.0) does **not** handle `CSWP`.
-Do not use it with a client that sends `CSWP`.
+The stock notarized Deskflow 1.27.0 release does **not** handle `CSWP`.
+Do not use it with a client that sends `CSWP`. Do not install it beside the
+fork build either: both use the ID `org.deskflow.deskflow`, and macOS can
+resolve permission changes to the wrong app.
 
 Rebuilding with the `Deskflow Local` identity keeps the TCC grants. Only a
 signature made with a different certificate (or a changed identifier) forces
@@ -326,9 +335,11 @@ INFO: released 1 key(s) the X server still reported pressed
 | --- | --- |
 | Grabs log as registered but nothing happens | Check the `m_isPrimary` guard around the root-window hotkey path. |
 | Only some keys work | Another X11 client owns the combination (KDE Wacom `Map to screen 1/2` are common). Check `~/.config/kglobalshortcutsrc`. |
-| Core exits at startup | Displays asleep, or Accessibility missing. Wake displays; grant Accessibility to the dev app and core. |
+| Core exits at startup | Displays asleep, or Accessibility missing. Wake displays; grant Accessibility to the app and core. |
+| `assistive devices does not trust this process` although Accessibility is on | The bundle seal is probably broken (for example by a CMake configure). Run the `codesign --verify` check above, quit, re-sign, reopen. |
+| Deskflow reopens right after quitting | A leftover launchd job. Find its label with `launchctl list`, then run `launchctl remove` on that label. |
 | Switch takes seconds | Compare clocks on both machines first; check the `CSWP` flush only if the message is genuinely delayed. |
-| GUI/core version-mismatch warning | The patched core was placed in the 1.27.0 app. Run the matching `Deskflow Dev.app` build instead. |
+| GUI/core version-mismatch warning | The patched core was placed in the 1.27.0 app. Run the matching `Deskflow.app` build instead. |
 | Keys act while on the Mac | The `m_active` guard is missing or `m_active` was not reset; check `Client::enter`/`leave`. |
 | `Ctrl`/`Super` stuck on the client after a switch | The client core must include the `releasePressedKeys()` patch (`INFO: released N key(s)…` at leave). Older cores only release synthetic keys; the workspace `deskflow-switch` hook clears the rest. |
 
@@ -339,6 +350,7 @@ INFO: released 1 key(s) the X server still reported pressed
 - [2026-11-17 scroll-scale session record](../plans/2026/11/17/2026-11-17-x11-fractional-scroll-scale.md)
 - [2026-11-17 stuck-key release session record](../plans/2026/11/17/2026-11-17-x11-release-stuck-keys-on-leave.md)
 - [2026-11-24 jackal/Wayfire session record](../plans/2026/11/24/2026-11-24-jackal-wayfire-client.md)
+- [2026-12-25 macOS Accessibility + single app name record](../plans/2026/12/25/2026-12-25-macos-core-accessibility-and-single-app-name.md)
 - [Jackal Wayfire client guide](jackal-wayfire-client.md)
 - [Parent session record](file:///Users/lamnt45/git/hacker-workspace-automator/docs/plans/2026/11/16/2026-11-16-deskflow-client-return-hotkeys.md)
 - [Parent scroll-scale + outage record](file:///Users/lamnt45/git/hacker-workspace-automator/docs/plans/2026/11/17/2026-11-17-pp-scroll-scale-and-orphan-fd-fix.md)

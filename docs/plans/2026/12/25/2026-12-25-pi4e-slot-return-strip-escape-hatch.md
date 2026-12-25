@@ -195,6 +195,13 @@ to this fork's behaviour.
    session; treat agent-session LaunchServices as best-effort. Recorded
    in the pi4e guide's troubleshooting table.
 
+   **Correction (same day):** `launchctl submit` did not no-op. A submitted
+   keep-alive job, `deskflow-dev-manual`, was still loaded and reopened the
+   GUI after every quit. It was removed with `launchctl remove`; do not use
+   `launchctl submit` for GUI apps. The app is now
+   `/Applications/Deskflow.app`. See the
+   [Accessibility record](2026-12-25-macos-core-accessibility-and-single-app-name.md).
+
 9. **`WlrComputer` hotkey check lived on the wrong path.** The table was
    consulted in `onKeyboardKey` (the Pi's own captured keyboard) but
    server-forwarded keys flow `fakeKeyDown → PlatformComputer →

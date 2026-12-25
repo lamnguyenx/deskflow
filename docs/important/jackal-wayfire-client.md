@@ -13,7 +13,7 @@ hotkeys and their X11 invariants.
 ## Topology
 
 ```text
-Mac (server, Deskflow Dev.app, *:24800)
+Mac (server, Deskflow.app, *:24800)
   |-- pp / VTCC-TULM7      X11 client, branch master-lamnt45 @ 53dbfcfb
   `-- jackal               Wayfire/wlroots client, branch master-lamnt45-02-wlroots @ 172c1ac8e
 ```
@@ -38,7 +38,7 @@ right of the Mac).
 
 The wlroots support is an upstream commit (`1f7bce66d`) cherry-picked onto
 `master-lamnt45-02`; it is Linux-only. The Mac server does not need that
-branch. `/Applications/Deskflow Dev.app` is a symlink to
+branch. `/Applications/Deskflow.app` is a symlink to
 `/Users/lamnt45/git/deskflow/build-mac2/bin/Deskflow.app`, built from
 `master-lamnt45-02`. See the
 [parent 2026-11-26 build/symlink record](file:///Users/lamnt45/git/hacker-workspace-automator/docs/plans/2026/11/26/2026-11-26-keyboard-indicator-fast-return-race-and-deskflow-symlink.md)
@@ -177,7 +177,7 @@ GUI is running; the GUI rewrites it on start. To change the layout safely:
 pkill -9 -x Deskflow
 pkill -9 -x deskflow-core
 # edit the screens\N slots, then
-open -a "Deskflow Dev"
+open "/Applications/Deskflow.app"
 ```
 
 The server listens on `*:24800`; the Mac firewall is disabled on this host.

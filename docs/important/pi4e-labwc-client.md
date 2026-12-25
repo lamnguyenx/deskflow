@@ -19,7 +19,7 @@ for now — see the
 ## Topology
 
 ```text
-Mac (server, Deskflow Dev.app, *:24800)
+Mac (server, Deskflow.app, *:24800)
   |-- pp / VTCC-TULM7      X11 client
   |-- jackal               Wayfire/wlroots client, above the Mac
   `-- pi4e                 labwc/wlroots client, right of the Mac

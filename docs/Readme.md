@@ -78,7 +78,7 @@ upstream wlroots backend (cherry-picked from `deskflow/deskflow`
 `master-lamnt45-02` because the wlroots code is Linux-only.
 
 The patched Mac build is exposed as a symlink at
-`/Applications/Deskflow Dev.app` to
+`/Applications/Deskflow.app` to
 `/Users/lamnt45/git/deskflow/build-mac2/bin/Deskflow.app` (not a copy) and
 needs Accessibility for the app and its inner `deskflow-core` (Screen
 Recording for the app). The notarized app does not handle `CSWP`/`CSW1`.
@@ -87,7 +87,10 @@ Sign the build bundle in place with the stable local `Deskflow Local` identity
 (`tools/macos-dev-signing.sh setup|sign|status`), never ad-hoc: ad-hoc
 signatures pin the TCC requirement to the cdhash, so every rebuild invalidates
 the grants and macOS re-prompts on every launch. Core first, then the bundle;
-the `/Applications` symlink resolves to the same files.
+the `/Applications` symlink resolves to the same files. Re-sign after every
+CMake configure or build, and do not keep the stock app installed beside this
+build (same bundle ID). See the
+[2026-12-25 Accessibility record](plans/2026/12/25/2026-12-25-macos-core-accessibility-and-single-app-name.md).
 
 - [Client-return hotkey operating guide](important/client-return-hotkeys.md)
 - [2026-11-16 session record](plans/2026/11/16/2026-11-16-client-return-hotkeys.md)
@@ -99,6 +102,7 @@ the `/Applications` symlink resolves to the same files.
 - [Pi4e labwc client guide](important/pi4e-labwc-client.md)
 - [2026-12-25 pi4e/labwc session record](plans/2026/12/25/2026-12-25-pi4e-joins-deskflow-server.md)
 - [2026-12-25 pi4e slot-return/strip/escape-hatch record](plans/2026/12/25/2026-12-25-pi4e-slot-return-strip-escape-hatch.md)
+- [2026-12-25 macOS Accessibility + single app name record](plans/2026/12/25/2026-12-25-macos-core-accessibility-and-single-app-name.md)
 - [Parent workspace pi4e strip record](file:///Users/lamnt45/git/hacker-workspace-automator/docs/plans/2026/12/25/2026-12-25-pi4e-slot-return-strip-escape-hatch.md)
 - [Parent workspace record](file:///Users/lamnt45/git/hacker-workspace-automator/docs/plans/2026/11/16/2026-11-16-deskflow-client-return-hotkeys.md)
 - [Parent workspace scroll-scale record](file:///Users/lamnt45/git/hacker-workspace-automator/docs/plans/2026/11/17/2026-11-17-pp-scroll-scale-and-orphan-fd-fix.md)
